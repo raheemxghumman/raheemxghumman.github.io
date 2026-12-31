@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Could you get up like this? Play a Wakeroo wake-up mission</title>
+<meta name="description" content="Play the mission that turns off a Wakeroo alarm, right in your browser. Then set the same alarm on your phone, or change it and send it back.">
+<link rel="canonical" href="https://raheemxghumman.github.io/wakeroo/a/">
+<link rel="icon" href="/icon.png">
+<meta name="theme-color" content="#0E1120">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Could you get up like this?">
+<meta property="og:description" content="This alarm only stops when the mission is done. Play it here, no app needed.">
+<meta property="og:url" content="https://raheemxghumman.github.io/wakeroo/a/">
+<meta property="og:image" content="https://raheemxghumman.github.io/wakeroo/a/card.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Outfit;font-weight:700;src:url(outfit-700.woff) format("woff");font-display:swap}
+@font-face{font-family:Outfit;font-weight:500;src:url(outfit-500.woff) format("woff");font-display:swap}
+:root{--dawn:0;--night:#0E1120;--card:#1A1E33;--high:#262B46;--line:#343A5C;--paper:#F5F3EE;--muted:#B3B6C6;--coral:#FF7A59;--gold:#FFC857;--ink:#1b0f0a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100svh;background:var(--night);color:var(--paper);font:17px/1.5 Outfit,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;overflow-x:hidden}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#0E1120,#2B2550 70%,#5b3c66)}
+.sky::before{content:"";position:absolute;inset:0;background:linear-gradient(#3b4a86,#d9776a 62%,#ffc857);opacity:calc(var(--dawn)*.62);transition:opacity .5s}
+.sky::after{content:"";position:absolute;left:50%;bottom:-150px;width:300px;height:300px;margin-left:-150px;border-radius:50%;background:radial-gradient(#ffe6a8,#FFC857 45%,#FF7A59);box-shadow:0 0 120px 30px #ff7a5988;transform:translateY(calc((1 - var(--dawn))*200px));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+main{max-width:460px;margin:auto;padding:20px 20px calc(48px + env(safe-area-inset-bottom))}
+header{max-width:460px;margin:auto;padding:16px 20px 0;display:flex;align-items:center;gap:10px}
+header a{color:inherit;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.01em}header img{border-radius:9px;display:block}
+h1,h2{font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance;outline:0}h1{font-size:34px}h2{font-size:30px}
+p{margin:10px 0 0}.muted,.fine{color:var(--muted)}.fine{font-size:14px;line-height:1.45}
+.alarm{margin:22px 0;padding:22px;border-radius:28px;background:linear-gradient(135deg,#FF7A59,#FFC857);color:#1c1330;position:relative;overflow:hidden}
+.alarm .time{font-size:72px;font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.alarm .mer{font-size:20px;font-weight:700;margin-inline-start:6px}
+.alarm ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}.alarm li{display:flex;justify-content:space-between;gap:14px;padding:11px 14px;border-radius:14px;background:#1c133018}.alarm li span{text-align:end}
+.alarm .days{font-weight:500}.alarm q,.alarm #label{font-weight:500;margin-top:12px;overflow-wrap:anywhere}
+button,.btn{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:56px;padding:12px 20px;border-radius:18px;font-weight:700;text-decoration:none;margin-top:12px;background:var(--high)}
+.btn.main{background:var(--coral);color:var(--ink)}.btn.gold{background:var(--gold);color:var(--ink)}.btn.plain{background:none;font-weight:500;text-decoration:underline;text-underline-offset:4px;min-height:48px}
+button:active,.btn:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.bar{height:8px;border-radius:9px;background:#ffffff22;overflow:hidden;margin:14px 0 18px}.bar i{display:block;height:100%;background:var(--gold);transform-origin:left;transform:scaleX(0);transition:transform .25s}[dir=rtl] .bar i{transform-origin:right}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top button{padding:10px 14px;border-radius:14px;background:#ffffff1c;min-height:44px}
+#timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}#sound[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#count{color:#cfc4ff;font-weight:500;margin-top:2px}#note{min-height:26px;text-align:center;margin-top:16px}#note.bad{color:#ff9b9e}
+#board{margin-top:18px}.sum{font-size:44px;font-weight:700;text-align:center;letter-spacing:-.02em}.answer{display:block;text-align:center;font-size:38px;font-weight:700;color:var(--gold);margin:6px 0 16px;font-variant-numeric:tabular-nums}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pad button,.pad2 button{min-height:60px;border-radius:18px;background:var(--high);font-size:24px;font-weight:700}.pad .go{background:var(--coral);color:var(--ink);font-size:19px}
+.word{font-size:54px;font-weight:700;text-align:center;padding:44px 10px;background:#0b0e1c;border-radius:28px;line-height:1.1}.pad2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.pad2 button{font-size:20px;min-height:68px}
+.grid{display:grid;grid-template-columns:repeat(var(--g),1fr);gap:9px}.grid button{aspect-ratio:1;border-radius:18px;background:var(--high);font-size:26px;font-weight:700;transition:background .15s}.grid .hit,.grid .lit{background:var(--gold);color:var(--ink)}.grid .no{background:#d8464b}
+.shake{display:grid;place-items:center;width:220px;height:220px;border-radius:50%;margin:20px auto;background:radial-gradient(#FFC857,#FF7A59);color:var(--ink);font-size:72px;font-weight:700}
+.phrase{font-size:26px;font-weight:700;line-height:1.25;margin-bottom:16px;user-select:none}
+input,select{font:inherit;color:inherit;width:100%;min-height:56px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card)}input.bad{border-color:#ff5a5f}input[type=range]{padding:0;border:0;background:none;accent-color:var(--coral);min-height:44px}input[type=time]{font-size:28px;font-weight:700;color-scheme:dark}
+label,.lab{display:block;font-weight:500;color:var(--muted);margin:20px 0 6px}.days7{display:flex;justify-content:space-between;gap:4px}.days7 button{flex:1;max-width:48px;height:48px;border-radius:50%;background:var(--high);font-weight:700}.days7 [aria-pressed=true]{background:var(--coral);color:var(--ink)}
+.big{padding:26px 22px;border-radius:28px;background:#0e1120d9;margin:26px 0 8px}
+#friends{margin-top:36px}#friends ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}#friends li{display:grid;padding:14px 16px;border-radius:16px;background:#0e1120d9}#friends a{color:var(--gold);font-weight:700}
+.panel{background:#0e1120d9;border-radius:28px;padding:22px;margin-top:18px}
+footer{max-width:460px;margin:auto;padding:0 20px 48px;position:relative}footer .fine{background:#0e1120d9;border-radius:18px;padding:14px 16px}footer a{color:var(--paper)}
+#toast{position:fixed;left:20px;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:420px;margin:auto;background:var(--paper);color:var(--night);padding:14px 18px;border-radius:16px;font-weight:500;text-align:center;overflow-wrap:anywhere;z-index:3}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<header><a href="/wakeroo/"><img src="/icon.png" width="34" height="34" alt=""></a><a href="/wakeroo/">wakeroo</a></header>
+<main>
+<section id="home">
+ <h1 data-t="title">Could you get up like this?</h1>
+ <p id="lead"></p>
+ <div class="alarm"><div dir="ltr"><span class="time" id="time"></span><span class="mer" id="mer"></span></div><div class="days" id="days"></div><ul id="missions"></ul><p id="label"></p></div>
+ <button class="btn main" data-play data-t="play"></button>
+ <a class="btn" data-app data-t="set"></a>
+ <button class="btn plain" data-edit data-t="change"></button>
+ <p class="fine phone"></p>
+</section>
+<section id="game" hidden>
+ <div class="top"><button data-back data-t="back"></button><span id="timer" aria-hidden="true"></span><button id="sound" aria-pressed="false" data-t="sound"></button></div>
+ <div class="bar"><i id="bar"></i></div>
+ <h2 id="name"></h2><p id="swap" class="fine" hidden></p><div id="count"></div>
+ <div id="board"></div><p id="note" role="status"></p>
+</section>
+<section id="done" hidden>
+ <div class="big"><h1 id="result" tabindex="-1"></h1><p id="verdict"></p></div>
+ <button class="btn gold" id="sendtime" data-t="share_time"></button>
+ <a class="btn main" data-app data-t="set"></a>
+ <button class="btn" data-edit data-t="change"></button>
+ <button class="btn plain" data-play data-t="again"></button>
+ <p class="fine phone panel"></p>
+ <a class="btn panel" data-store data-t="get"></a>
+ <aside id="friends" hidden><h2 data-t="friends"></h2><p class="fine" data-t="friends_note"></p><ul id="friendlist"></ul></aside>
+</section>
+<section id="edit" hidden>
+ <h2 data-t="edit_title"></h2><p class="muted" data-t="edit_hint"></p>
+ <div class="panel">
+ <label for="etime" data-t="time" style="margin-top:0"></label><input id="etime" type="time" required>
+ <div class="lab" data-t="days"></div><div class="days7" id="edays"></div>
+ <label for="emission" data-t="mission"></label><select id="emission"></select>
+ <div id="amountrow"><label for="eamount"><span data-t="amount"></span>: <span id="eout"></span></label><input id="eamount" type="range"></div>
+ </div>
+ <button class="btn main" id="sendback" data-t="send_back"></button>
+ <a class="btn" data-app data-t="set"></a>
+ <button class="btn plain" data-back data-t="back"></button>
+</section>
+</main>
+<footer><p class="fine"><span data-t="private"></span><br><a href="/wakeroo/" data-t="foot"></a></p></footer>
+<div id="toast" role="status" hidden></div>
+<noscript><p style="padding:20px">This page needs JavaScript to read the alarm in the link. <a style="color:#FFC857" href="https://play.google.com/store/apps/details?id=com.wakeroo.app">Wakeroo on Google Play</a></p></noscript>
+<script>const TEXT={"en":{"title":"Could you get up like this?","intro":"This alarm gets a friend of yours out of bed. It only stops when the mission is done.","up_in":"They were up in {0}. And they were asleep when it rang.","play":"Play the mission","set":"Set this alarm in Wakeroo","change":"Change it and send it back","get":"No Wakeroo yet? Get it free on Google Play","not_android":"Wakeroo is an Android app. Open this link on an Android phone to set the alarm.","only_app":"{0} only works in the app, so here you get sums.","sound":"Alarm sound","shake_btn":"Shake it","type_ask":"Type this","ok":"OK","done":"You're up in {0}","faster":"{0} faster than your friend. Go on, tell them.","slower":"{0} slower than your friend. The bed would have won.","same":"The exact same time as your friend. Suspicious.","first":"And you were already awake. Imagine this at dawn.","share_time":"Share my time","share_text":"I was up in {0}. Think you can beat that?","again":"Play again","edit_title":"Make it harder. Or kinder.","edit_hint":"Nothing changes on their phone until they tap Save.","time":"Time","days":"Days","mission":"Mission","amount":"How much","send_back":"Send it back","back_text":"I changed your alarm. Do you dare to save it?","copied":"Link copied","friends":"Apps we like","friends_note":"Made by other small teams. Nobody pays to be here.","foot":"Made with Wakeroo, the alarm that won't stop until you're up.","private":"The alarm is inside the link itself. This page doesn't save it or send it anywhere.","back":"Back","safe":"Opens Wakeroo with this alarm filled in. Nothing is set until you save it.","1 phrase":"1 phrase","Balance":"Balance","Blue":"Blue","Careful. A wrong tap costs two":"Careful. A wrong tap costs two","Color match":"Color match","Easy":"Easy","Find {0}":"Find {0}","Green":"Green","Hard":"Hard","Item hunt":"Item hunt","Lights on":"Lights on","Math":"Math","Medium":"Medium","Memory tiles":"Memory tiles","NFC tag":"NFC tag","Not that one. Watch again":"Not that one. Watch again","Not yet. Back to {0}":"Not yet. Back to {0}","Now tap the same {0} tiles · {1} found":"Now tap the same {0} tiles · {1} found","Number rush":"Number rush","Photo spot":"Photo spot","Phrase {0} of {1}":"Phrase {0} of {1}","QR / Barcode":"QR / Barcode","Red":"Red","Round {0} of {1}":"Round {0} of {1}","Shake":"Shake","Shake your phone":"Shake your phone","Steps":"Steps","Tap the color you see, not the word":"Tap the color you see, not the word","Tap the numbers in order, from 1 to {0}":"Tap the numbers in order, from 1 to {0}","Tile":"Tile","Type your plan":"Type your plan","Typing":"Typing","Watch the tiles that light up":"Watch the tiles that light up","Yellow":"Yellow","{0} min {1}s":"{0} min {1}s","{0} of {1}":"{0} of {1}","{0} phrases":"{0} phrases","{0} problems · {1}":"{0} problems · {1}","{0} right answers":"{0} right answers","{0} rounds · {1}×{2}":"{0} rounds · {1}×{2}","{0} seconds of light":"{0} seconds of light","{0} seconds · {1}":"{0} seconds · {1}","{0} shakes":"{0} shakes","{0} steps":"{0} steps","{0}s":"{0}s"},"es":{"title":"¿Podrías levantarte así?","intro":"Esta alarma saca de la cama a alguien que conoces. Solo se detiene cuando termina la misión.","up_in":"Se levantó en {0}. Y estaba durmiendo cuando sonó.","play":"Jugar la misión","set":"Poner esta alarma en Wakeroo","change":"Cambiarla y devolverla","get":"¿Aún no tienes Wakeroo? Descárgala gratis en Google Play","not_android":"Wakeroo es una app para Android. Abre este enlace en un teléfono Android para poner la alarma.","only_app":"{0} solo funciona en la app, así que aquí te tocan cuentas.","sound":"Sonido de alarma","shake_btn":"Agitar","type_ask":"Escribe esto","ok":"OK","done":"Te levantaste en {0}","faster":"{0} más rápido. Venga, cuéntaselo.","slower":"{0} más lento. La cama habría ganado.","same":"Exactamente el mismo tiempo. Sospechoso.","first":"Y ya estabas despierto. Imagínatelo al amanecer.","share_time":"Compartir mi tiempo","share_text":"Me levanté en {0}. ¿Crees que puedes superarlo?","again":"Jugar otra vez","edit_title":"Hazla más difícil. O más amable.","edit_hint":"Nada cambia en su teléfono hasta que toque Guardar.","time":"Hora","days":"Días","mission":"Misión","amount":"Cantidad","send_back":"Devolver","back_text":"Cambié tu alarma. ¿Te atreves a guardarla?","copied":"Enlace copiado","friends":"Apps que nos gustan","friends_note":"Hechas por otros equipos pequeños. Nadie paga por estar aquí.","foot":"Hecho con Wakeroo, la alarma que no para hasta que te levantas.","private":"La alarma va dentro del propio enlace. Esta página no la guarda ni la envía a ningún sitio.","back":"Volver","safe":"Abre Wakeroo con esta alarma ya rellenada. Nada queda programado hasta que la guardes.","1 phrase":"1 frase","Balance":"Equilibrio","Blue":"Azul","Careful. A wrong tap costs two":"Cuidado. Un toque equivocado resta dos","Color match":"Colores","Easy":"Fácil","Find {0}":"Busca el {0}","Green":"Verde","Hard":"Difícil","Item hunt":"Búsqueda de objetos","Lights on":"Luz encendida","Math":"Matemáticas","Medium":"Media","Memory tiles":"Fichas de memoria","NFC tag":"Etiqueta NFC","Not that one. Watch again":"Esa no. Mira otra vez","Not yet. Back to {0}":"Todavía no. Vuelve al {0}","Now tap the same {0} tiles · {1} found":"Ahora toca las mismas {0} fichas · {1} encontradas","Number rush":"Carrera de números","Photo spot":"Lugar de la foto","Phrase {0} of {1}":"Frase {0} de {1}","QR / Barcode":"QR / Código de barras","Red":"Rojo","Round {0} of {1}":"Ronda {0} de {1}","Shake":"Agitar","Shake your phone":"Agita tu teléfono","Steps":"Pasos","Tap the color you see, not the word":"Toca el color que ves, no la palabra","Tap the numbers in order, from 1 to {0}":"Toca los números en orden, del 1 al {0}","Tile":"Ficha","Type your plan":"Escribe tu plan","Typing":"Escritura","Watch the tiles that light up":"Mira las fichas que se iluminan","Yellow":"Amarillo","{0} min {1}s":"{0} min {1} s","{0} of {1}":"{0} de {1}","{0} phrases":"{0} frases","{0} problems · {1}":"{0} problemas · {1}","{0} right answers":"{0} respuestas correctas","{0} rounds · {1}×{2}":"{0} rondas · {1}×{2}","{0} seconds of light":"{0} segundos de luz","{0} seconds · {1}":"{0} segundos · {1}","{0} shakes":"{0} sacudidas","{0} steps":"{0} pasos","{0}s":"{0} s"},"pt":{"title":"Você conseguiria levantar assim?","intro":"Este alarme tira da cama alguém que você conhece. Ele só para quando a missão termina.","up_in":"Levantou em {0}. E estava dormindo quando tocou.","play":"Jogar a missão","set":"Usar este alarme no Wakeroo","change":"Mudar e mandar de volta","get":"Ainda não tem o Wakeroo? Baixe grátis no Google Play","not_android":"O Wakeroo é um app para Android. Abra este link em um celular Android para usar o alarme.","only_app":"{0} só funciona no app, então aqui você faz contas.","sound":"Som do alarme","shake_btn":"Sacudir","type_ask":"Digite isto","ok":"OK","done":"Você levantou em {0}","faster":"{0} mais rápido. Vai lá, conta.","slower":"{0} mais lento. A cama teria vencido.","same":"Exatamente o mesmo tempo. Suspeito.","first":"E você já estava acordado. Imagine isso de madrugada.","share_time":"Compartilhar meu tempo","share_text":"Levantei em {0}. Acha que consegue ganhar?","again":"Jogar de novo","edit_title":"Deixe mais difícil. Ou mais gentil.","edit_hint":"Nada muda no celular dele até tocar em Salvar.","time":"Hora","days":"Dias","mission":"Missão","amount":"Quantidade","send_back":"Mandar de volta","back_text":"Mudei seu alarme. Tem coragem de salvar?","copied":"Link copiado","friends":"Apps de que gostamos","friends_note":"Feitos por outras equipes pequenas. Ninguém paga para estar aqui.","foot":"Feito com Wakeroo, o alarme que só para quando você levanta.","private":"O alarme fica dentro do próprio link. Esta página não salva nem envia nada.","back":"Voltar","safe":"Abre o Wakeroo com este alarme já preenchido. Nada é programado até você salvar.","1 phrase":"1 frase","Balance":"Equilíbrio","Blue":"Azul","Careful. A wrong tap costs two":"Cuidado. Um toque errado tira dois","Color match":"Cores","Easy":"Fácil","Find {0}":"Ache o {0}","Green":"Verde","Hard":"Difícil","Item hunt":"Caça ao objeto","Lights on":"Luz acesa","Math":"Matemática","Medium":"Médio","Memory tiles":"Peças de memória","NFC tag":"Etiqueta NFC","Not that one. Watch again":"Não é essa. Observe de novo","Not yet. Back to {0}":"Ainda não. Volte ao {0}","Now tap the same {0} tiles · {1} found":"Agora toque nas mesmas {0} peças · {1} encontradas","Number rush":"Corrida dos números","Photo spot":"Lugar da foto","Phrase {0} of {1}":"Frase {0} de {1}","QR / Barcode":"QR / Código de barras","Red":"Vermelho","Round {0} of {1}":"Rodada {0} de {1}","Shake":"Chacoalhar","Shake your phone":"Chacoalhe o celular","Steps":"Passos","Tap the color you see, not the word":"Toque na cor que você vê, não na palavra","Tap the numbers in order, from 1 to {0}":"Toque os números em ordem, de 1 a {0}","Tile":"Peça","Type your plan":"Digite seu plano","Typing":"Digitação","Watch the tiles that light up":"Observe as peças que acendem","Yellow":"Amarelo","{0} min {1}s":"{0} min {1} s","{0} of {1}":"{0} de {1}","{0} phrases":"{0} frases","{0} problems · {1}":"{0} problemas · {1}","{0} right answers":"{0} respostas certas","{0} rounds · {1}×{2}":"{0} rodadas · {1}×{2}","{0} seconds of light":"{0} segundos de luz","{0} seconds · {1}":"{0} segundos · {1}","{0} shakes":"{0} chacoalhadas","{0} steps":"{0} passos","{0}s":"{0} s"},"fr":{"title":"Pourriez-vous vous lever comme ça ?","intro":"Cette alarme sort du lit quelqu'un que vous connaissez. Elle ne s'arrête qu'une fois la mission finie.","up_in":"Debout en {0}. Et en plein sommeil quand ça a sonné.","play":"Jouer la mission","set":"Régler cette alarme dans Wakeroo","change":"La modifier et la renvoyer","get":"Pas encore Wakeroo ? C'est gratuit sur Google Play","not_android":"Wakeroo est une appli Android. Ouvrez ce lien sur un téléphone Android pour régler l'alarme.","only_app":"{0} ne marche que dans l'appli, alors ici ce sera du calcul.","sound":"Son de l'alarme","shake_btn":"Secouer","type_ask":"Écrivez ceci","ok":"OK","done":"Debout en {0}","faster":"{0} de moins que votre ami. Allez, dites-le-lui.","slower":"{0} de plus que votre ami. Le lit aurait gagné.","same":"Exactement le même temps. Louche.","first":"Et vous étiez déjà réveillé. Imaginez ça à l'aube.","share_time":"Partager mon temps","share_text":"Debout en {0}. Tu penses faire mieux ?","again":"Rejouer","edit_title":"Plus dure. Ou plus douce.","edit_hint":"Rien ne change sur son téléphone avant l'enregistrement.","time":"Heure","days":"Jours","mission":"Mission","amount":"Quantité","send_back":"Renvoyer","back_text":"J'ai modifié ton alarme. Tu oses l'enregistrer ?","copied":"Lien copié","friends":"Les applis qu'on aime","friends_note":"Créées par d'autres petites équipes. Personne ne paie pour être ici.","foot":"Fait avec Wakeroo, l'alarme qui ne s'arrête que quand vous êtes debout.","private":"L'alarme est dans le lien lui-même. Cette page ne l'enregistre pas et ne l'envoie nulle part.","back":"Retour","safe":"Ouvre Wakeroo avec cette alarme préremplie. Rien n'est réglé avant l'enregistrement.","1 phrase":"1 phrase","Balance":"Équilibre","Blue":"Bleu","Careful. A wrong tap costs two":"Attention. Une erreur coûte deux points","Color match":"Couleurs","Easy":"Facile","Find {0}":"Trouvez le {0}","Green":"Vert","Hard":"Difficile","Item hunt":"Chasse aux objets","Lights on":"Lumière allumée","Math":"Calcul","Medium":"Moyen","Memory tiles":"Cases mémoire","NFC tag":"Tag NFC","Not that one. Watch again":"Pas celle-là. Regardez encore","Not yet. Back to {0}":"Pas encore. Retour au {0}","Now tap the same {0} tiles · {1} found":"Touchez maintenant les mêmes {0} cases · {1} trouvées","Number rush":"Course aux numéros","Photo spot":"Endroit photo","Phrase {0} of {1}":"Phrase {0} sur {1}","QR / Barcode":"QR / Code-barres","Red":"Rouge","Round {0} of {1}":"Tour {0} sur {1}","Shake":"Secouer","Shake your phone":"Secouez votre téléphone","Steps":"Pas","Tap the color you see, not the word":"Touchez la couleur que vous voyez, pas le mot","Tap the numbers in order, from 1 to {0}":"Touchez les numéros dans l'ordre, de 1 à {0}","Tile":"Case","Type your plan":"Tapez votre programme","Typing":"Saisie","Watch the tiles that light up":"Regardez les cases qui s'allument","Yellow":"Jaune","{0} min {1}s":"{0} min {1} s","{0} of {1}":"{0} sur {1}","{0} phrases":"{0} phrases","{0} problems · {1}":"{0} problèmes · {1}","{0} right answers":"{0} bonnes réponses","{0} rounds · {1}×{2}":"{0} tours · {1}×{2}","{0} seconds of light":"{0} secondes de lumière","{0} seconds · {1}":"{0} secondes · {1}","{0} shakes":"{0} secousses","{0} steps":"{0} pas","{0}s":"{0} s"},"id":{"title":"Sanggup bangun seperti ini?","intro":"Alarm ini membuat temanmu keluar dari kasur. Alarm baru berhenti kalau misinya selesai.","up_in":"Dia bangun dalam {0}. Padahal sedang tidur saat alarm berbunyi.","play":"Mainkan misinya","set":"Setel alarm ini di Wakeroo","change":"Ubah dan kirim kembali","get":"Belum punya Wakeroo? Unduh gratis di Google Play","not_android":"Wakeroo adalah aplikasi Android. Buka tautan ini di ponsel Android untuk menyetel alarm.","only_app":"{0} hanya bisa di aplikasi, jadi di sini kamu berhitung.","sound":"Suara alarm","shake_btn":"Guncang","type_ask":"Ketik ini","ok":"OK","done":"Kamu bangun dalam {0}","faster":"{0} lebih cepat dari temanmu. Ayo, beri tahu dia.","slower":"{0} lebih lambat dari temanmu. Kasurnya pasti menang.","same":"Waktunya persis sama. Mencurigakan.","first":"Padahal kamu sudah bangun. Bayangkan ini saat subuh.","share_time":"Bagikan waktuku","share_text":"Aku bangun dalam {0}. Bisa lebih cepat?","again":"Main lagi","edit_title":"Buat lebih sulit. Atau lebih ramah.","edit_hint":"Tidak ada yang berubah di ponselnya sampai dia mengetuk Simpan.","time":"Waktu","days":"Hari","mission":"Misi","amount":"Jumlah","send_back":"Kirim kembali","back_text":"Aku mengubah alarmmu. Berani menyimpannya?","copied":"Tautan disalin","friends":"Aplikasi yang kami suka","friends_note":"Dibuat oleh tim kecil lain. Tidak ada yang membayar untuk tampil di sini.","foot":"Dibuat dengan Wakeroo, alarm yang baru berhenti saat kamu bangun.","private":"Alarmnya ada di dalam tautan itu sendiri. Halaman ini tidak menyimpan atau mengirimnya.","back":"Kembali","safe":"Membuka Wakeroo dengan alarm ini sudah terisi. Belum ada yang disetel sampai kamu menyimpannya.","1 phrase":"1 kalimat","Balance":"Keseimbangan","Blue":"Biru","Careful. A wrong tap costs two":"Hati-hati. Salah ketuk dikurangi dua","Color match":"Cocokkan warna","Easy":"Mudah","Find {0}":"Cari {0}","Green":"Hijau","Hard":"Sulit","Item hunt":"Berburu benda","Lights on":"Nyalakan lampu","Math":"Matematika","Medium":"Sedang","Memory tiles":"Kartu memori","NFC tag":"Tag NFC","Not that one. Watch again":"Bukan yang itu. Lihat lagi","Not yet. Back to {0}":"Belum. Kembali ke {0}","Now tap the same {0} tiles · {1} found":"Sekarang ketuk {0} kartu yang sama · {1} ditemukan","Number rush":"Buru angka","Photo spot":"Tempat foto","Phrase {0} of {1}":"Kalimat {0} dari {1}","QR / Barcode":"QR / Barcode","Red":"Merah","Round {0} of {1}":"Ronde {0} dari {1}","Shake":"Kocok","Shake your phone":"Kocok ponselmu","Steps":"Langkah","Tap the color you see, not the word":"Ketuk warna yang kamu lihat, bukan katanya","Tap the numbers in order, from 1 to {0}":"Ketuk angka berurutan, dari 1 sampai {0}","Tile":"Kartu","Type your plan":"Ketik rencanamu","Typing":"Mengetik","Watch the tiles that light up":"Perhatikan kartu yang menyala","Yellow":"Kuning","{0} min {1}s":"{0} mnt {1} dtk","{0} of {1}":"{0} dari {1}","{0} phrases":"{0} kalimat","{0} problems · {1}":"{0} soal · {1}","{0} right answers":"{0} jawaban benar","{0} rounds · {1}×{2}":"{0} ronde · {1}×{2}","{0} seconds of light":"{0} detik cahaya","{0} seconds · {1}":"{0} detik · {1}","{0} shakes":"{0} kocokan","{0} steps":"{0} langkah","{0}s":"{0} dtk"},"tr":{"title":"Böyle kalkabilir misin?","intro":"Bu alarm bir arkadaşını yataktan kaldırıyor. Ancak görev bitince susuyor.","up_in":"{0} içinde kalktı. Üstelik çaldığında uyuyordu.","play":"Görevi oyna","set":"Bu alarmı Wakeroo'da kur","change":"Değiştir ve geri gönder","get":"Wakeroo yok mu? Google Play'den ücretsiz indir","not_android":"Wakeroo bir Android uygulaması. Alarmı kurmak için bu bağlantıyı Android telefonda aç.","only_app":"{0} yalnızca uygulamada çalışır, bu yüzden burada işlem çözeceksin.","sound":"Alarm sesi","shake_btn":"Salla","type_ask":"Bunu yaz","ok":"Tamam","done":"{0} içinde kalktın","faster":"Arkadaşından {0} daha hızlı. Hadi, ona söyle.","slower":"Arkadaşından {0} daha yavaş. Yatak kazanırdı.","same":"Tam olarak aynı süre. Şüpheli.","first":"Üstelik zaten uyanıktın. Bir de bunu şafakta düşün.","share_time":"Süremi paylaş","share_text":"{0} içinde kalktım. Daha iyisini yapabilir misin?","again":"Tekrar oyna","edit_title":"Zorlaştır. Ya da kolaylaştır.","edit_hint":"Kaydet'e dokunana kadar telefonunda hiçbir şey değişmez.","time":"Saat","days":"Günler","mission":"Görev","amount":"Miktar","send_back":"Geri gönder","back_text":"Alarmını değiştirdim. Kaydetmeye cesaretin var mı?","copied":"Bağlantı kopyalandı","friends":"Sevdiğimiz uygulamalar","friends_note":"Başka küçük ekiplerin uygulamaları. Burada yer almak için kimse para ödemiyor.","foot":"Wakeroo ile yapıldı: sen kalkana kadar susmayan alarm.","private":"Alarm bağlantının kendi içinde. Bu sayfa onu kaydetmez ve hiçbir yere göndermez.","back":"Geri","safe":"Wakeroo'yu bu alarm doldurulmuş hâlde açar. Kaydedene kadar hiçbir şey kurulmaz.","1 phrase":"1 cümle","Balance":"Denge","Blue":"Mavi","Careful. A wrong tap costs two":"Dikkat. Yanlış dokunuş iki puan götürür","Color match":"Renk eşleştirme","Easy":"Kolay","Find {0}":"{0} sayısını bul","Green":"Yeşil","Hard":"Zor","Item hunt":"Nesne avı","Lights on":"Işığı aç","Math":"Matematik","Medium":"Orta","Memory tiles":"Hafıza kareleri","NFC tag":"NFC etiketi","Not that one. Watch again":"O değil. Tekrar izle","Not yet. Back to {0}":"Daha değil. {0} sayısına dön","Now tap the same {0} tiles · {1} found":"Şimdi aynı {0} kareye dokun · {1} bulundu","Number rush":"Sayı avı","Photo spot":"Fotoğraf yeri","Phrase {0} of {1}":"Cümle {0} / {1}","QR / Barcode":"QR / Barkod","Red":"Kırmızı","Round {0} of {1}":"Tur {0} / {1}","Shake":"Salla","Shake your phone":"Telefonunu salla","Steps":"Adımlar","Tap the color you see, not the word":"Kelimeye değil, gördüğün renge dokun","Tap the numbers in order, from 1 to {0}":"Sayılara sırayla dokun, 1'den {0} sayısına kadar","Tile":"Kare","Type your plan":"Planını yaz","Typing":"Yazma","Watch the tiles that light up":"Yanan kareleri izle","Yellow":"Sarı","{0} min {1}s":"{0} dk {1} sn","{0} of {1}":"{0} / {1}","{0} phrases":"{0} cümle","{0} problems · {1}":"{0} soru · {1}","{0} right answers":"{0} doğru cevap","{0} rounds · {1}×{2}":"{0} tur · {1}×{2}","{0} seconds of light":"{0} saniye ışık","{0} seconds · {1}":"{0} saniye · {1}","{0} shakes":"{0} sallama","{0} steps":"{0} adım","{0}s":"{0} sn"},"hi":{"title":"क्या आप ऐसे उठ पाएँगे?","intro":"यह अलार्म आपके एक दोस्त को बिस्तर से उठाता है। मिशन पूरा होने पर ही रुकता है।","up_in":"दोस्त {0} में उठ गया। और अलार्म बजते समय वह सो रहा था।","play":"मिशन खेलें","set":"यह अलार्म Wakeroo में लगाएँ","change":"इसे बदलकर वापस भेजें","get":"Wakeroo नहीं है? Google Play से मुफ़्त पाएँ","not_android":"Wakeroo एक Android ऐप है। अलार्म लगाने के लिए यह लिंक Android फ़ोन पर खोलें।","only_app":"{0} सिर्फ़ ऐप में चलता है, इसलिए यहाँ सवाल हल करें।","sound":"अलार्म की आवाज़","shake_btn":"हिलाएँ","type_ask":"यह टाइप करें","ok":"ठीक है","done":"आप {0} में उठ गए","faster":"दोस्त से {0} तेज़। चलिए, उसे बता दीजिए।","slower":"दोस्त से {0} धीमे। बिस्तर जीत जाता।","same":"बिल्कुल वही समय। शक की बात है।","first":"और आप तो पहले से जागे थे। भोर में सोचिए।","share_time":"मेरा समय शेयर करें","share_text":"मैं {0} में उठ गया। इससे तेज़ उठ सकते हो?","again":"फिर से खेलें","edit_title":"इसे मुश्किल बनाएँ। या आसान।","edit_hint":"जब तक वह सेव नहीं दबाता, उसके फ़ोन पर कुछ नहीं बदलता।","time":"समय","days":"दिन","mission":"मिशन","amount":"कितना","send_back":"वापस भेजें","back_text":"मैंने तुम्हारा अलार्म बदल दिया। सेव करने की हिम्मत है?","copied":"लिंक कॉपी हो गया","friends":"हमारे पसंदीदा ऐप","friends_note":"दूसरी छोटी टीमों के बनाए ऐप। यहाँ आने के लिए कोई पैसे नहीं देता।","foot":"Wakeroo से बनाया गया, वह अलार्म जो आपके उठने तक नहीं रुकता।","private":"अलार्म इसी लिंक के अंदर है। यह पेज उसे न सेव करता है, न कहीं भेजता है।","back":"वापस","safe":"Wakeroo इस अलार्म के साथ खुलेगा। जब तक आप सेव नहीं करते, कुछ सेट नहीं होता।","1 phrase":"1 वाक्य","Balance":"संतुलन","Blue":"नीला","Careful. A wrong tap costs two":"ध्यान से। गलत टैप पर दो अंक कटते हैं","Color match":"रंग पहचानें","Easy":"आसान","Find {0}":"{0} ढूँढें","Green":"हरा","Hard":"मुश्किल","Item hunt":"चीज़ ढूँढें","Lights on":"लाइट जलाएँ","Math":"गणित","Medium":"मध्यम","Memory tiles":"मेमोरी टाइल","NFC tag":"NFC टैग","Not that one. Watch again":"वह नहीं। फिर से देखें","Not yet. Back to {0}":"अभी नहीं। वापस {0} पर","Now tap the same {0} tiles · {1} found":"अब वही {0} टाइल टैप करें · {1} मिलीं","Number rush":"नंबर रश","Photo spot":"फ़ोटो वाली जगह","Phrase {0} of {1}":"वाक्य {0} / {1}","QR / Barcode":"QR / बारकोड","Red":"लाल","Round {0} of {1}":"राउंड {0} / {1}","Shake":"हिलाएँ","Shake your phone":"अपना फ़ोन हिलाएँ","Steps":"कदम","Tap the color you see, not the word":"शब्द नहीं, जो रंग दिखे उस पर टैप करें","Tap the numbers in order, from 1 to {0}":"नंबरों को क्रम से दबाएँ, 1 से {0} तक","Tile":"टाइल","Type your plan":"अपनी योजना लिखें","Typing":"टाइपिंग","Watch the tiles that light up":"जलती टाइलें देखें","Yellow":"पीला","{0} min {1}s":"{0} मि {1} से","{0} of {1}":"{1} में से {0}","{0} phrases":"{0} वाक्य","{0} problems · {1}":"{0} सवाल · {1}","{0} right answers":"{0} सही जवाब","{0} rounds · {1}×{2}":"{0} राउंड · {1}×{2}","{0} seconds of light":"{0} सेकंड रोशनी","{0} seconds · {1}":"{0} सेकंड · {1}","{0} shakes":"{0} झटके","{0} steps":"{0} कदम","{0}s":"{0} से"},"ur":{"title":"کیا آپ ایسے اٹھ پائیں گے؟","intro":"یہ الارم آپ کے ایک دوست کو بستر سے اٹھاتا ہے۔ مشن پورا ہونے پر ہی رکتا ہے۔","up_in":"دوست {0} میں اٹھ گیا۔ اور الارم بجتے وقت وہ سو رہا تھا۔","play":"مشن کھیلیں","set":"یہ الارم Wakeroo میں لگائیں","change":"اسے بدل کر واپس بھیجیں","get":"Wakeroo نہیں ہے؟ Google Play سے مفت حاصل کریں","not_android":"Wakeroo ایک Android ایپ ہے۔ الارم لگانے کے لیے یہ لنک Android فون پر کھولیں۔","only_app":"{0} صرف ایپ میں چلتا ہے، اس لیے یہاں سوال حل کریں۔","sound":"الارم کی آواز","shake_btn":"ہلائیں","type_ask":"یہ ٹائپ کریں","ok":"ٹھیک ہے","done":"آپ {0} میں اٹھ گئے","faster":"دوست سے {0} تیز۔ چلیں، اسے بتا دیں۔","slower":"دوست سے {0} سست۔ بستر جیت جاتا۔","same":"بالکل وہی وقت۔ شک کی بات ہے۔","first":"اور آپ تو پہلے سے جاگ رہے تھے۔ فجر کے وقت سوچیں۔","share_time":"میرا وقت شیئر کریں","share_text":"میں {0} میں اٹھ گیا۔ کیا تم اس سے جلدی اٹھ سکتے ہو؟","again":"دوبارہ کھیلیں","edit_title":"اسے مشکل بنائیں۔ یا آسان۔","edit_hint":"جب تک وہ محفوظ نہیں کرتا، اس کے فون پر کچھ نہیں بدلتا۔","time":"وقت","days":"دن","mission":"مشن","amount":"کتنا","send_back":"واپس بھیجیں","back_text":"میں نے تمہارا الارم بدل دیا۔ محفوظ کرنے کی ہمت ہے؟","copied":"لنک کاپی ہو گیا","friends":"ہماری پسندیدہ ایپس","friends_note":"دوسری چھوٹی ٹیموں کی بنائی ہوئی۔ یہاں آنے کے لیے کوئی پیسے نہیں دیتا۔","foot":"Wakeroo سے بنایا گیا، وہ الارم جو آپ کے اٹھنے تک نہیں رکتا۔","private":"الارم اسی لنک کے اندر ہے۔ یہ صفحہ اسے نہ محفوظ کرتا ہے، نہ کہیں بھیجتا ہے۔","back":"واپس","safe":"Wakeroo اس الارم کے ساتھ کھلے گا۔ جب تک آپ محفوظ نہ کریں، کچھ سیٹ نہیں ہوتا۔","1 phrase":"1 جملہ","Balance":"توازن","Blue":"نیلا","Careful. A wrong tap costs two":"دھیان سے۔ غلط ٹیپ پر دو نمبر کٹتے ہیں","Color match":"رنگ پہچانیں","Easy":"آسان","Find {0}":"{0} ڈھونڈیں","Green":"سبز","Hard":"مشکل","Item hunt":"چیز ڈھونڈیں","Lights on":"لائٹ جلائیں","Math":"ریاضی","Medium":"درمیانہ","Memory tiles":"میموری ٹائلز","NFC tag":"NFC ٹیگ","Not that one. Watch again":"وہ نہیں۔ دوبارہ دیکھیں","Not yet. Back to {0}":"ابھی نہیں۔ واپس {0} پر","Now tap the same {0} tiles · {1} found":"اب وہی {0} ٹائلز ٹیپ کریں · {1} ملیں","Number rush":"نمبر رش","Photo spot":"تصویر والی جگہ","Phrase {0} of {1}":"جملہ {0} / {1}","QR / Barcode":"QR / بارکوڈ","Red":"سرخ","Round {0} of {1}":"راؤنڈ {0} / {1}","Shake":"ہلائیں","Shake your phone":"اپنا فون ہلائیں","Steps":"قدم","Tap the color you see, not the word":"لفظ نہیں، جو رنگ نظر آئے اس پر ٹیپ کریں","Tap the numbers in order, from 1 to {0}":"نمبروں کو ترتیب سے دبائیں، 1 سے {0} تک","Tile":"ٹائل","Type your plan":"اپنا منصوبہ لکھیں","Typing":"ٹائپنگ","Watch the tiles that light up":"روشن ٹائلز دیکھیں","Yellow":"پیلا","{0} min {1}s":"{0} منٹ {1} سیکنڈ","{0} of {1}":"{1} میں سے {0}","{0} phrases":"{0} جملے","{0} problems · {1}":"{0} سوالات · {1}","{0} right answers":"{0} درست جواب","{0} rounds · {1}×{2}":"{0} راؤنڈز · {1}×{2}","{0} seconds of light":"{0} سیکنڈ روشنی","{0} seconds · {1}":"{0} سیکنڈ · {1}","{0} shakes":"{0} جھٹکے","{0} steps":"{0} قدم","{0}s":"{0} سیکنڈ"},"ar":{"title":"هل تستطيع الاستيقاظ هكذا؟","intro":"هذا المنبّه يُخرج صديقًا لك من السرير. لا يتوقف إلا بعد إنهاء المهمة.","up_in":"استيقظ صديقك خلال {0}. وكان نائمًا عندما رنّ.","play":"العب المهمة","set":"اضبط هذا المنبّه في Wakeroo","change":"عدّله وأعده إليه","get":"ليس لديك Wakeroo؟ احصل عليه مجانًا من Google Play","not_android":"‏Wakeroo تطبيق أندرويد. افتح هذا الرابط على هاتف أندرويد لضبط المنبّه.","only_app":"{0} تعمل في التطبيق فقط، لذلك ستحل مسائل حساب هنا.","sound":"صوت المنبّه","shake_btn":"هزّ","type_ask":"اكتب هذا","ok":"موافق","done":"استيقظت خلال {0}","faster":"أسرع من صديقك بـ {0}. هيا، أخبره.","slower":"أبطأ من صديقك بـ {0}. كان السرير سيفوز.","same":"الوقت نفسه تمامًا. أمر مريب.","first":"وكنت مستيقظًا أصلًا. تخيّل هذا عند الفجر.","share_time":"شارك وقتي","share_text":"استيقظت خلال {0}. هل يمكنك التفوق على ذلك؟","again":"العب مجددًا","edit_title":"اجعله أصعب. أو ألطف.","edit_hint":"لن يتغير شيء على هاتفه حتى يضغط على حفظ.","time":"الوقت","days":"الأيام","mission":"المهمة","amount":"المقدار","send_back":"أعده إليه","back_text":"عدّلت منبّهك. هل تجرؤ على حفظه؟","copied":"تم نسخ الرابط","friends":"تطبيقات تعجبنا","friends_note":"من صنع فرق صغيرة أخرى. لا أحد يدفع ليظهر هنا.","foot":"صُنع بواسطة Wakeroo، المنبّه الذي لا يتوقف حتى تستيقظ.","private":"المنبّه داخل الرابط نفسه. هذه الصفحة لا تحفظه ولا ترسله إلى أي مكان.","back":"رجوع","safe":"يفتح Wakeroo مع هذا المنبّه جاهزًا. لن يُضبط شيء حتى تحفظه.","1 phrase":"جملة واحدة","Balance":"التوازن","Blue":"أزرق","Careful. A wrong tap costs two":"انتبه. اللمسة الخاطئة تخصم اثنتين","Color match":"مطابقة الألوان","Easy":"سهل","Find {0}":"ابحث عن {0}","Green":"أخضر","Hard":"صعب","Item hunt":"البحث عن غرض","Lights on":"أشعل الضوء","Math":"الحساب","Medium":"متوسط","Memory tiles":"مربعات الذاكرة","NFC tag":"وسم NFC","Not that one. Watch again":"ليس هذا. شاهد مجددًا","Not yet. Back to {0}":"ليس بعد. عُد إلى {0}","Now tap the same {0} tiles · {1} found":"الآن اضغط المربعات الـ{0} نفسها · وُجد {1}","Number rush":"سباق الأرقام","Photo spot":"مكان الصورة","Phrase {0} of {1}":"الجملة {0} من {1}","QR / Barcode":"QR / باركود","Red":"أحمر","Round {0} of {1}":"الجولة {0} من {1}","Shake":"هزّ","Shake your phone":"هزّ هاتفك","Steps":"الخطوات","Tap the color you see, not the word":"المس اللون الذي تراه، لا الكلمة","Tap the numbers in order, from 1 to {0}":"اضغط الأرقام بالترتيب، من 1 إلى {0}","Tile":"مربع","Type your plan":"اكتب خطتك","Typing":"الكتابة","Watch the tiles that light up":"راقب المربعات المضيئة","Yellow":"أصفر","{0} min {1}s":"{0} د {1} ث","{0} of {1}":"{0} من {1}","{0} phrases":"{0} جمل","{0} problems · {1}":"{0} مسائل · {1}","{0} right answers":"{0} إجابات صحيحة","{0} rounds · {1}×{2}":"{0} جولات · {1}×{2}","{0} seconds of light":"{0} ثوانٍ من الضوء","{0} seconds · {1}":"{0} ثوانٍ · {1}","{0} shakes":"{0} هزّات","{0} steps":"{0} خطوات","{0}s":"{0} ث"}};const PHRASES={"en":["today is going to be good","my feet are on the floor","the early bird gets the worm","i am up and i am ready","coffee first then the world","small steps every morning","rise and shine sleepy head","i choose to start strong","open the curtains and breathe","one more day of progress"],"es":["hoy va a ser un gran día","mis pies ya están en el suelo","a quien madruga dios le ayuda","estoy listo para empezar","primero el café y luego el mundo","pasos pequeños cada mañana","arriba que el día espera","hoy elijo empezar con fuerza","abre las cortinas y respira","un día más de progreso"],"pt":["hoje vai ser um bom dia","meus pés estão no chão","deus ajuda quem cedo madruga","estou de pé e estou pronto","primeiro o café depois o mundo","pequenos passos toda manhã","bom dia flor do dia","hoje escolho começar forte","abra as cortinas e respire","mais um dia de progresso"],"fr":["aujourd hui sera une belle journée","mes pieds sont sur le sol","le monde appartient à ceux qui se lèvent tôt","je suis debout et je suis prêt","un café puis le monde","des petits pas chaque matin","debout la journée commence","je choisis de bien commencer","ouvre les rideaux et respire","encore un jour de progrès"],"id":["hari ini akan jadi hari yang baik","kakiku sudah menyentuh lantai","bangun pagi rezeki tidak dipatok ayam","aku sudah bangun dan siap","kopi dulu baru dunia","langkah kecil setiap pagi","ayo bangun dan bersinar","aku memilih mulai dengan kuat","buka gorden dan tarik napas","satu hari lagi untuk maju"],"tr":["bugün güzel bir gün olacak","ayaklarım yere bastı","erken kalkan yol alır","kalktım ve hazırım","önce kahve sonra dünya","her sabah küçük adımlar","günaydın uykucu","güçlü başlamayı seçiyorum","perdeleri aç ve nefes al","ilerlemek için bir gün daha"],"hi":["aaj ka din accha hoga","mere pair zameen par hain","jaldi uthne wale aage badhte hain","main uth gaya aur taiyaar hoon","pehle chai phir duniya","har subah chhote kadam","utho aur chamko","aaj main zor se shuru karunga","parde kholo aur saans lo","aage badhne ka ek aur din"],"ur":["aaj ka din acha hoga","mere paon zameen par hain","jaldi uthne wale aage barhte hain","main uth gaya aur tayyar hoon","pehle chai phir dunya","har subah chhote qadam","utho aur chamko","aaj main zor se shuru karunga","parde kholo aur saans lo","aage barhne ka aik aur din"]};
+(() => {
+'use strict';
+const PLAY = 'https://play.google.com/store/apps/details?id=com.wakeroo.app';
+const RTL = ['ar', 'ur'], el = id => document.getElementById(id);
+const wanted = (navigator.languages || [navigator.language || 'en']).map(l => l.toLowerCase().split('-')[0].replace(/^in$/, 'id'));
+const lang = wanted.find(l => TEXT[l]) || 'en';
+const L = TEXT[lang];
+document.documentElement.lang = lang;
+document.documentElement.dir = RTL.includes(lang) ? 'rtl' : 'ltr';
+const t = (key, ...a) => { let s = L[key] || TEXT.en[key] || key; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
+const secs = n => n < 60 ? t('{0}s', n) : t('{0} min {1}s', Math.floor(n / 60), n % 60);
+const node = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a));
+const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(0, i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---- The alarm inside the link: the same format and limits as share/AlarmLink.kt in the app.
+const NAMES = { math: 'Math', typing: 'Typing', shake: 'Shake', scan: 'QR / Barcode', photo: 'Photo spot', steps: 'Steps', memory: 'Memory tiles', nfc: 'NFC tag', plan: 'Type your plan', hunt: 'Item hunt', order: 'Number rush', light: 'Lights on', balance: 'Balance', color: 'Color match' };
+const RANGE = { math: [1, 10], typing: [1, 5], shake: [10, 150], steps: [20, 200], memory: [2, 8], order: [1, 5], light: [5, 60], balance: [5, 60], color: [3, 20], hunt: [1, 3], scan: [1, 1], photo: [1, 1], nfc: [1, 1], plan: [1, 1] };
+const USUAL = { math: 3, typing: 2, shake: 40, steps: 40, memory: 4, hunt: 1, order: 2, light: 10, balance: 15, color: 8, scan: 1, photo: 1, nfc: 1, plan: 1 };
+const HERE = ['math', 'typing', 'shake', 'memory', 'order', 'color'];
+const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
+const int = (s, fallback) => /^\d{1,5}$/.test(s || '') ? +s : fallback;
+function read(hash) {
+  if (hash.length > 900) return null;
+  const v = {};
+  hash.replace(/^#/, '').split('&').forEach(p => { const i = p.indexOf('='); if (i > 0) try { v[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); } catch (e) { /* skip a broken value */ } });
+  if (!/^([01]\d|2[0-3])[0-5]\d$/.test(v.t || '')) return null;
+  const missions = (v.m || '').split('.').map(x => { const p = x.split('-'), k = p[0].toLowerCase(); return Object.hasOwn(NAMES, k) ? { k, d: clamp(int(p[1], 2), [1, 3]), n: clamp(int(p[2], USUAL[k]), RANGE[k]), g: clamp(int(p[3], 3), [3, 4]) } : null; }).filter(Boolean).slice(0, 5);
+  const s = int(v.s, 0);
+  return {
+    h: +v.t.slice(0, 2), m: +v.t.slice(2), days: [...new Set((v.d || '').split('').filter(c => c >= '1' && c <= '7'))].sort(),
+    missions: missions.length ? missions : [{ k: 'math', d: 2, n: 3, g: 3 }],
+    label: (v.n || '').replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 60),
+    tone: /^[a-z_]{1,30}$/.test(v.o || '') ? v.o : '', beat: s >= 1 && s <= 3600 ? s : 0, origin: /^\d{1,15}-\d{1,8}$/.test(v.i || '') ? v.i : '',
+  };
+}
+const two = n => String(n).padStart(2, '0');
+function write(a, extra) {
+  const p = ['t=' + two(a.h) + two(a.m)];
+  if (a.days.length) p.push('d=' + a.days.join(''));
+  p.push('m=' + a.missions.map(x => [x.k, x.d, x.n].concat(x.k === 'memory' ? [x.g] : []).join('-')).join('.'));
+  if (a.tone) p.push('o=' + a.tone);
+  if (extra && extra.beat) p.push('s=' + extra.beat);
+  if (extra && extra.reply) p.push('r=1');
+  if (a.origin) p.push('i=' + a.origin);
+  if (a.label) p.push('n=' + encodeURIComponent(a.label));
+  return p.join('&');
+}
+const DEFAULT = '#t=0630&d=12345&m=math-2-3';
+let alarm = read(location.hash) || read(DEFAULT);
+
+// ---- Opening the app, or the store with this alarm tucked into the install.
+const android = /Android/i.test(navigator.userAgent);
+const storeUrl = a => PLAY + '&referrer=' + encodeURIComponent('utm_source=alarm_link&utm_campaign=web&wk=' + encodeURIComponent(write(a)));
+const appUrl = a => 'intent://alarm?' + write(a) + '#Intent;scheme=wakeroo;package=com.wakeroo.app;S.browser_fallback_url=' + encodeURIComponent(storeUrl(a)) + ';end';
+
+// ---- Words for an alarm.
+const clock = (h, m) => new Intl.DateTimeFormat(navigator.language || lang, { hour: 'numeric', minute: '2-digit' }).formatToParts(new Date(2027, 0, 4, h, m));
+const dayName = (d, width) => new Intl.DateTimeFormat(lang, { weekday: width }).format(new Date(2027, 0, 3 + (+d)));
+const level = d => t(['Easy', 'Medium', 'Hard'][d - 1]);
+const size = x => ({
+  math: () => t('{0} problems · {1}', x.n, level(x.d)), typing: () => x.n === 1 ? t('1 phrase') : t('{0} phrases', x.n), shake: () => t('{0} shakes', x.n),
+  steps: () => t('{0} steps', x.n), memory: () => t('{0} rounds · {1}×{2}', x.n, x.g, x.g), order: () => t('{0} rounds · {1}×{2}', x.n, x.d + 2, x.d + 2),
+  color: () => t('{0} right answers', x.n), light: () => t('{0} seconds of light', x.n), balance: () => t('{0} seconds · {1}', x.n, level(x.d)),
+}[x.k] || (() => ''))();
+
+// ---- Screens.
+const show = id => { ['home', 'game', 'done', 'edit'].forEach(s => { el(s).hidden = s !== id; }); window.scrollTo(0, 0); };
+const dawn = p => document.documentElement.style.setProperty('--dawn', p);
+function paint() {
+  const [hm, mer] = (() => { const p = clock(alarm.h, alarm.m), d = p.find(x => x.type === 'dayPeriod'); return [p.filter(x => x !== d).map(x => x.value).join('').trim(), d ? d.value : '']; })();
+  el('time').textContent = hm; el('mer').textContent = mer;
+  el('days').textContent = alarm.days.length ? alarm.days.map(d => dayName(d, 'short')).join(' · ') : '';
+  el('label').textContent = alarm.label ? '“' + alarm.label + '”' : ''; el('label').hidden = !alarm.label;
+  const list = el('missions'); list.replaceChildren();
+  alarm.missions.forEach(x => { const li = node('li'); li.append(node('b', '', t(NAMES[x.k])), node('span', '', size(x))); list.append(li); });
+  el('lead').textContent = alarm.beat ? t('up_in', secs(alarm.beat)) : t('intro');
+  document.querySelectorAll('[data-app]').forEach(a => { a.href = android ? appUrl(alarm) : storeUrl(alarm); });
+  document.querySelectorAll('[data-store]').forEach(a => { a.href = storeUrl(alarm); });
+}
+document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
+document.querySelectorAll('.phone').forEach(n => { n.textContent = android ? t('safe') : t('not_android'); });
+
+// ---- The alarm sound: off until asked for, stops with the mission.
+let audio = null, beeper = 0;
+function beep() {
+  const at = audio.currentTime;
+  [0, .16, .32].forEach(d => { const o = audio.createOscillator(), g = audio.createGain(); o.type = 'square'; o.frequency.value = d === .16 ? 1175 : 880; g.gain.setValueAtTime(0, at + d); g.gain.linearRampToValueAtTime(.12, at + d + .01); g.gain.linearRampToValueAtTime(0, at + d + .12); o.connect(g).connect(audio.destination); o.start(at + d); o.stop(at + d + .13); });
+}
+function sound(on) {
+  clearInterval(beeper); beeper = 0; el('sound').setAttribute('aria-pressed', String(on));
+  if (!on) return;
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); beep(); beeper = setInterval(beep, 850);
+}
+el('sound').onclick = () => sound(!beeper);
+
+// ---- Missions. Each fills #board and calls next() when done; note() is the line under the board.
+const board = el('board'), note = (s, bad) => { el('note').textContent = s; el('note').className = bad ? 'bad' : ''; };
+const count = (key, ...a) => { el('count').textContent = t(key, ...a); };
+const keep = fn => { stopGame = fn; }; let stopGame = () => {};
+const GAMES = {
+  math(x, bar, next) {
+    let i = 0, answer = '', q;
+    const sum = node('div', 'sum'), out = node('output', 'answer'), pad = node('div', 'pad'); sum.dir = out.dir = pad.dir = 'ltr';
+    const ask = () => {
+      const a = x.d === 1 ? rand(11, 50) : x.d === 2 ? rand(12, 30) : rand(13, 40), b = x.d === 1 ? rand(3, 10) : x.d === 2 ? rand(3, 9) : rand(6, 13), c = x.d === 2 ? rand(11, 60) : rand(101, 400);
+      q = x.d === 1 ? [a + ' + ' + b, a + b] : [a + ' × ' + b + ' + ' + c, a * b + c];
+      sum.textContent = q[0]; answer = ''; out.textContent = '?'; count('{0} of {1}', i + 1, x.n);
+    };
+    const press = k => {
+      if (k === '⌫') answer = answer.slice(0, -1); else if (k === 'ok') {
+        if (!answer) return;
+        if (+answer === q[1]) { i++; bar(i / x.n); note(''); if (i >= x.n) return next(); return ask(); }
+        note('✕', true); jolt(out); answer = '';
+      } else if (answer.length < 5) answer += k;
+      out.textContent = answer || '?';
+    };
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'ok'].forEach(k => { const b = node('button', k === 'ok' ? 'go' : '', k === 'ok' ? t('ok') : k); b.onclick = () => press(k); pad.append(b); });
+    const keys = e => { if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('⌫'); else if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button'))) press('ok'); };
+    addEventListener('keydown', keys); keep(() => removeEventListener('keydown', keys));
+    board.append(sum, out, pad); ask();
+  },
+  color(x, bar, next) {
+    const inks = ['#FF5A5F', '#4DA3FF', '#3ECF8E', '#FFD23F'], names = ['Red', 'Blue', 'Green', 'Yellow'];
+    let score = 0, card = null; const word = node('div', 'word'), pad = node('div', 'pad2');
+    const deal = () => { let c; do { c = { w: rand(0, 4), i: rand(0, 4) }; } while (c.w === c.i || (card && c.w === card.w && c.i === card.i)); card = c; word.textContent = t(names[c.w]); word.style.color = inks[c.i]; count('{0} of {1}', score, x.n); };
+    names.forEach((c, i) => { const b = node('button', '', t(c)); b.onclick = () => { if (i === card.i) { score++; note(t('Tap the color you see, not the word')); } else { score = Math.max(0, score - 2); note(t('Careful. A wrong tap costs two'), true); jolt(word); } bar(score / x.n); if (score >= x.n) return next(); deal(); }; pad.append(b); });
+    note(t('Tap the color you see, not the word')); board.append(word, pad); deal();
+  },
+  order(x, bar, next) {
+    const g = x.d + 2, total = g * g; let round = 0;
+    const play = () => {
+      let want = 1; const grid = node('div', 'grid'); grid.style.setProperty('--g', g); count('Round {0} of {1}', round + 1, x.n); note(t('Tap the numbers in order, from 1 to {0}', total));
+      const tiles = {};
+      shuffled(Array.from({ length: total }, (_, i) => i + 1)).forEach(v => {
+        const b = node('button', '', v); tiles[v] = b;
+        b.onclick = () => {
+          if (v < want) return;
+          if (v === want) { want++; note(want <= total ? t('Find {0}', want) : ''); } else { want = Math.max(1, want - 3); note(t('Not yet. Back to {0}', want), true); jolt(grid); }
+          for (const k in tiles) tiles[k].classList.toggle('hit', +k < want);
+          bar((round + (want - 1) / total) / x.n);
+          if (want > total) { round++; if (round >= x.n) next(); else { board.replaceChildren(); play(); } }
+        };
+        grid.append(b);
+      });
+      board.append(grid);
+    }; play();
+  },
+  memory(x, bar, next) {
+    let round = 0, timer = 0, open = false, pattern = [], found = new Set(); const grid = node('div', 'grid'); grid.style.setProperty('--g', x.g);
+    const tiles = Array.from({ length: x.g * x.g }, (_, i) => { const b = node('button', '', ''); b.setAttribute('aria-label', t('Tile') + ' ' + (i + 1)); b.onclick = () => tap(i); grid.append(b); return b; });
+    const wipe = () => tiles.forEach(b => { b.className = ''; });
+    const watch = msg => { open = false; found = new Set(); wipe(); note(msg || t('Watch the tiles that light up')); count('Round {0} of {1}', round + 1, x.n); timer = setTimeout(() => { pattern.forEach(i => tiles[i].classList.add('lit')); timer = setTimeout(() => { wipe(); open = true; note(t('Now tap the same {0} tiles · {1} found', pattern.length, 0)); }, 900 + 250 * pattern.length); }, 500); };
+    const deal = () => { pattern = shuffled(tiles.map((_, i) => i)).slice(0, Math.min((x.g >= 4 ? 4 : 3) + round, tiles.length - 1)); watch(); };
+    const tap = i => {
+      if (!open || found.has(i)) return;
+      if (!pattern.includes(i)) { open = false; tiles[i].classList.add('no'); jolt(grid); note(t('Not that one. Watch again'), true); timer = setTimeout(() => watch(), 900); return; }
+      found.add(i); tiles[i].classList.add('hit'); note(t('Now tap the same {0} tiles · {1} found', pattern.length, found.size));
+      if (found.size === pattern.length) { open = false; round++; bar(round / x.n); timer = setTimeout(() => round >= x.n ? next() : deal(), 450); }
+    };
+    keep(() => clearTimeout(timer)); board.append(grid); deal();
+  },
+  shake(x, bar, next) {
+    let n = 0, last = 0, over = false; const big = node('button', 'shake', '0');
+    const add = () => { if (over) return; n++; big.textContent = n; bar(n / x.n); jolt(big); if (n >= x.n) { over = true; next(); } };
+    const motion = e => { const a = e.acceleration && e.acceleration.x != null ? e.acceleration : null; if (!a) return; if (Math.hypot(a.x, a.y, a.z) > 13 && Date.now() - last > 220) { last = Date.now(); add(); } };
+    addEventListener('devicemotion', motion); keep(() => removeEventListener('devicemotion', motion));
+    count('{0} shakes', x.n); note(t('Shake your phone') + ' · ' + t('shake_btn'));
+    big.setAttribute('aria-label', t('shake_btn')); big.onclick = add; board.append(big);
+  },
+  typing(x, bar, next) {
+    const phrases = shuffled(PHRASES[lang] || PHRASES.en).slice(0, x.n); let i = 0; const line = node('p', 'phrase'), input = node('input');
+    const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/\s+/g, ' ').trim();
+    input.autocapitalize = 'off'; input.autocomplete = 'off'; input.spellcheck = false; input.setAttribute('aria-label', t('type_ask'));
+    ['paste', 'drop'].forEach(k => input.addEventListener(k, e => e.preventDefault()));
+    const ask = () => { line.textContent = phrases[i]; input.value = ''; count('Phrase {0} of {1}', i + 1, phrases.length); note(t('type_ask')); input.focus(); };
+    input.oninput = () => { const a = plain(phrases[i]), b = plain(input.value); input.classList.toggle('bad', !a.startsWith(b)); bar((i + Math.min(1, b.length / a.length)) / phrases.length); if (a === b) { i++; if (i >= phrases.length) next(); else ask(); } };
+    board.append(line, input); ask();
+  },
+};
+const jolt = n => { if (n.animate) n.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 220 }); };
+
+let started = 0, ticker = 0, result = 0;
+function play() {
+  show('game'); started = Date.now(); const runs = alarm.missions.slice(0, 3); let at = 0;
+  clearInterval(ticker); ticker = setInterval(() => { el('timer').textContent = secs(Math.floor((Date.now() - started) / 1000)); }, 200);
+  const step = () => {
+    stopGame(); stopGame = () => {}; board.replaceChildren(); note('');
+    if (at >= runs.length) return finish();
+    const asked = runs[at], x = HERE.includes(asked.k) ? asked : { k: 'math', d: 1, n: 3, g: 3 };
+    el('swap').hidden = x === asked; el('swap').textContent = t('only_app', t(NAMES[asked.k]));
+    el('name').textContent = t(NAMES[x.k]);
+    const bar = p => { const all = (at + Math.min(1, p)) / runs.length; el('bar').style.transform = 'scaleX(' + all + ')'; dawn(all); };
+    bar(0); GAMES[x.k](x, bar, () => { at++; step(); });
+  };
+  step();
+}
+function leave() { stopGame(); stopGame = () => {}; clearInterval(ticker); if (beeper) sound(false); }
+function finish() {
+  leave(); result = Math.max(1, Math.round((Date.now() - started) / 1000)); dawn(1); show('done');
+  el('result').textContent = t('done', secs(result));
+  const gap = alarm.beat - result;
+  el('verdict').textContent = !alarm.beat ? t('first') : gap > 0 ? t('faster', secs(gap)) : gap < 0 ? t('slower', secs(-gap)) : t('same');
+  el('result').focus();
+}
+async function share(text, extra) {
+  const url = location.origin + location.pathname + '#' + write(alarm, extra);
+  if (navigator.share) { try { await navigator.share({ text: text + ' ' + url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast(t('copied')); } catch (e) { toast(url); }
+}
+let toasting = 0;
+const toast = s => { const n = el('toast'); n.textContent = s; n.hidden = false; clearTimeout(toasting); toasting = setTimeout(() => { n.hidden = true; }, 5000); };
+
+// ---- Changing the alarm and sending it back.
+function openEdit() {
+  show('edit'); el('etime').value = two(alarm.h) + ':' + two(alarm.m);
+  const box = el('edays'); box.replaceChildren();
+  for (let d = 1; d <= 7; d++) { const b = node('button', '', dayName(d, 'narrow')); b.type = 'button'; b.setAttribute('aria-label', dayName(d, 'long')); b.setAttribute('aria-pressed', String(alarm.days.includes('' + d))); b.onclick = () => { const on = alarm.days.includes('' + d); alarm.days = on ? alarm.days.filter(z => z !== '' + d) : alarm.days.concat('' + d).sort(); b.setAttribute('aria-pressed', String(!on)); paint(); }; box.append(b); }
+  const pick = el('emission'); pick.replaceChildren(); Object.keys(NAMES).forEach(k => { const o = node('option', '', t(NAMES[k])); o.value = k; pick.append(o); }); pick.value = alarm.missions[0].k; amount();
+}
+function amount() { const x = alarm.missions[0], r = el('eamount'), [a, b] = RANGE[x.k]; el('amountrow').hidden = a === b; r.min = a; r.max = b; r.step = b > 60 ? 10 : 1; r.value = x.n; el('eout').textContent = size(x); }
+el('etime').oninput = e => { const [h, m] = e.target.value.split(':'); if (m != null) { alarm.h = +h; alarm.m = +m; paint(); } };
+el('emission').onchange = e => { const k = e.target.value; alarm.missions[0] = { k, d: 2, n: USUAL[k], g: 3 }; amount(); paint(); };
+el('eamount').oninput = e => { alarm.missions[0].n = clamp(+e.target.value, RANGE[alarm.missions[0].k]); el('eout').textContent = size(alarm.missions[0]); paint(); };
+
+document.querySelectorAll('[data-play]').forEach(b => { b.onclick = play; });
+document.querySelectorAll('[data-edit]').forEach(b => { b.onclick = openEdit; });
+document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => { leave(); dawn(0); show('home'); }; });
+el('sendtime').onclick = () => share(t('share_text', secs(result)), { beat: result });
+el('sendback').onclick = () => share(t('back_text'), { reply: true });
+addEventListener('hashchange', () => { const a = read(location.hash); if (a) { alarm = a; leave(); dawn(0); paint(); show('home'); } });
+
+// ---- Apps we like: only shown when there is one, and only ever a Google Play link.
+fetch('../friends.json').then(r => r.json()).then(d => {
+  const apps = (d.apps || []).filter(a => a && /^[a-z]\w*(\.[a-z]\w*)+$/i.test(a.id || '') && a.name && a.line).slice(0, 5);
+  if (!apps.length) return;
+  apps.forEach(a => { const li = node('li'), link = node('a', '', String(a.name).slice(0, 40)); link.href = 'https://play.google.com/store/apps/details?id=' + a.id + '&referrer=utm_source%3Dwakeroo%26utm_campaign%3Dfriend_apps'; li.append(link, node('span', '', String(a.line).slice(0, 100))); el('friendlist').append(li); });
+  el('friends').hidden = false;
+}).catch(() => {});
+dawn(0); paint(); show('home');
+})();
+</script>
+</body>
+</html>
