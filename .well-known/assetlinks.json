@@ -1,0 +1,11 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.wakeroo.app",
+    "sha256_cert_fingerprints": [
+      "A3:08:B9:AF:BF:E3:71:8B:A2:F7:66:13:46:B1:4D:A5:52:EC:F2:49:58:59:FE:11:8E:BF:FE:87:97:DF:8C:E3",
+      "EA:14:C7:17:2C:1D:F7:8D:83:0D:29:F8:31:04:7E:31:20:AA:43:B7:51:CE:94:27:2B:77:75:F3:4E:6F:9E:87"
+    ]
+  }
+}]
