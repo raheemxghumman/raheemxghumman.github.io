@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://raheemxghumman.github.io/sitemap.xml
